@@ -5,35 +5,38 @@
  * This program uses the bluetooth radios
 */
 
-// variables 
-let distance: number = 0
+// variables
+let distanceToObject: number = 0
 
-// setup 
-radio.setGroup(167)
+// setup
+radio.setGroup(247)
 basic.showIcon(IconNames.Happy)
 
-// forever loop
+// receive
+radio.onReceivedString(function (receivedString) {
+    basic.clearScreen()
+    basic.showString(receivedString)
+    basic.showIcon(IconNames.Happy)
+})
+
+// loop
 while (true) {
-    // get distance 
-    distance = sonar.ping(
-        DigitalPin.P8,
+    distanceToObject = sonar.ping(
         DigitalPin.P12,
+        DigitalPin.P13,
         PingUnit.Centimeters
     )
-    basic.clearScreen()
-    if (distance <= 10) {
-        basic.showNumber(distance)
-        basic.pause(300)
-        radio.sendString('Too close')
-        basic.showIcon(IconNames.Happy)
-        }
-    }
-    
-    // recive messages
-    radio.onReceivedString(function(receivedString: string) {
+
+    // if distance is less than 5
+    if (distanceToObject < 5) {
         basic.clearScreen()
-        basic.showString(receivedString)
-        basic.showIcon(IconNames.Happy)
-    
-})
- 
+        basic.showNumber(distanceToObject)
+        radio.sendString("Too close")
+        basic.pause(1000)
+    } else {
+        basic.clearScreen()
+        basic.showNumber(distanceToObject)
+        radio.sendString("")
+        basic.pause(1000)
+    }
+}
